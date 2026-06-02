@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
+import { useDashboard } from '../context/DashboardContext';
 
-const brands = [
+const defaultBrands = [
   {
     name: 'Samsung',
     icon: '📱',
@@ -57,6 +58,9 @@ const item = {
 };
 
 export default function BrandMatch() {
+  const { data, isLoading } = useDashboard();
+  const brands = data?.brandMatch.brands || defaultBrands;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
@@ -66,7 +70,18 @@ export default function BrandMatch() {
     >
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-lg font-semibold">🤝 Brand Match AI</h3>
-        <span className="text-xs text-muted-text bg-white/5 px-3 py-1 rounded-full">4 Matches Found</span>
+        {isLoading ? (
+          <motion.span
+            animate={{ rotate: 360 }}
+            transition={{ repeat: Infinity, duration: 2 }}
+            className="text-xs text-electric-purple bg-electric-purple/10 px-3 py-1 rounded-full flex items-center gap-1"
+          >
+            <div className="w-1.5 h-1.5 rounded-full bg-electric-purple animate-pulse" />
+            Finding matches...
+          </motion.span>
+        ) : (
+          <span className="text-xs text-muted-text bg-white/5 px-3 py-1 rounded-full">{brands.length} Matches Found</span>
+        )}
       </div>
 
       <motion.div

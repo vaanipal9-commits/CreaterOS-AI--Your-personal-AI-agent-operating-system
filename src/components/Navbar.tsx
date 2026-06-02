@@ -33,12 +33,12 @@ export default function Navbar() {
       <div className="flex items-center justify-between px-6 py-3">
         {/* Logo */}
         <a href="#" className="flex items-center gap-3 group">
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-electric-purple to-neon-cyan flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-purple-500/20 group-hover:shadow-purple-500/40 transition-all duration-300">
-            C
+          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-electric-purple via-neon-cyan to-pink-glow flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-purple-500/20 group-hover:shadow-purple-500/40 transition-all duration-300 animate-pulse">
+            ⚡
           </div>
           <span className="text-lg font-semibold tracking-tight">
-            <span className="text-white">CreatorOS</span>
-            <span className="text-gradient"> AI</span>
+            <span className="text-white">Trend</span>
+            <span className="text-gradient">Twin AI</span>
           </span>
         </a>
 

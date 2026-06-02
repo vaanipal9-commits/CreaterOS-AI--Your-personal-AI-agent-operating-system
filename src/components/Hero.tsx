@@ -1,6 +1,10 @@
 import { motion } from 'framer-motion';
 
-export default function Hero() {
+interface HeroProps {
+  onLaunch?: () => void;
+}
+
+export default function Hero({ onLaunch }: HeroProps) {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-x-hidden pt-16 sm:pt-20 px-4 sm:px-6">
       {/* Background gradients */}
@@ -29,10 +33,8 @@ export default function Hero() {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-bold tracking-tight leading-tight"
         >
-          <span className="text-white">Your Personal </span>
-          <span className="text-gradient">AI Creator</span>
-          <br />
-          <span className="text-white">Operating System</span>
+          <span className="text-white">Create Viral Content </span>
+          <span className="text-gradient">Before Trends Peak</span>
         </motion.h1>
 
         {/* Subheadline */}
@@ -40,9 +42,9 @@ export default function Hero() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="mt-4 sm:mt-6 text-sm sm:text-lg md:text-xl text-muted-text max-w-2xl mx-auto leading-relaxed px-2 sm:px-0"
+          className="mt-4 sm:mt-6 text-sm sm:text-lg md:text-xl text-muted-text max-w-3xl mx-auto leading-relaxed px-2 sm:px-0"
         >
-          Discover trends before they explode. Generate viral reels. Find the perfect brand partnerships. Predict virality before posting.
+          Predict virality, clone your creator style, discover trends early, and generate content that outperforms competitors.
         </motion.p>
 
         {/* CTA Buttons */}
@@ -52,26 +54,28 @@ export default function Hero() {
           transition={{ duration: 0.6, delay: 0.3 }}
           className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full"
         >
-          <a
-            href="#demo"
+          <motion.button
+            onClick={onLaunch}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             className="group relative inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-3.5 bg-gradient-to-r from-electric-purple to-purple-600 text-white font-semibold rounded-2xl shiny-btn hover:shadow-2xl hover:shadow-purple-500/30 transition-all duration-300 w-full sm:w-auto"
           >
-            <span>Start Creating</span>
+            <span>🚀 Launch AI Report</span>
+            <svg className="w-4 sm:w-5 h-4 sm:h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </motion.button>
+          <a
+            href="#demo"
+            className="group relative inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-3.5 border border-white/10 text-white font-semibold rounded-2xl glass-hover hover:border-purple-500/30 transition-all duration-300 w-full sm:w-auto"
+          >
+            <span>Try Live Demo</span>
             <svg className="w-4 sm:w-5 h-4 sm:h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
             </svg>
           </a>
-          <a
-            href="#features"
-            className="group inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3 sm:py-3.5 border border-white/10 text-white font-semibold rounded-2xl glass-hover hover:border-purple-500/30 transition-all duration-300 w-full sm:w-auto"
-          >
-            <svg className="w-4 sm:w-5 h-4 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>Watch Demo</span>
-          </a>
-        </motion.div>
+
+        </motion.div> 
 
         {/* Floating holographic AI brain visualization */}
         <motion.div
@@ -149,18 +153,21 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.8 }}
-            className="mt-8 sm:mt-10 grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 max-w-3xl mx-auto px-2 sm:px-0"
+            className="mt-8 sm:mt-10 grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-4 max-w-3xl mx-auto px-2 sm:px-0"
           >
             {[
-              { label: 'Active Users', value: '50K+' },
-              { label: 'Trends Analyzed', value: '2.4M+' },
-              { label: 'Content Generated', value: '180K+' },
-              { label: 'Brand Matches', value: '15K+' },
+              { label: 'Content Performance', value: '+92%' },
+              { label: 'AI Predictions', value: '1M+' },
+              { label: 'Trend Accuracy', value: '95%' },
             ].map((stat, i) => (
-              <div key={i} className="glass rounded-2xl p-3 sm:p-4 hover:bg-white/[0.08] transition-all duration-300">
-                <div className="text-xl sm:text-2xl font-bold text-gradient">{stat.value}</div>
+              <motion.div
+                key={i}
+                className="glass rounded-2xl p-3 sm:p-4 hover:bg-white/[0.08] transition-all duration-300 group cursor-pointer"
+                whileHover={{ scale: 1.05 }}
+              >
+                <div className="text-xl sm:text-2xl font-bold text-gradient group-hover:scale-110 transition-transform">{stat.value}</div>
                 <div className="text-xs text-muted-text mt-1">{stat.label}</div>
-              </div>
+              </motion.div>
             ))}
           </motion.div>
         </motion.div>

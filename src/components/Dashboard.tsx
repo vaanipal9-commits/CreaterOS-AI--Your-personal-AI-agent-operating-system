@@ -6,18 +6,21 @@ import DigitalTwin from './DigitalTwin';
 import ContentStudio from './ContentStudio';
 import BrandMatch from './BrandMatch';
 import ViralityPredictor from './ViralityPredictor';
+import TopicSelector from './TopicSelector';
+import { DashboardProvider } from '../context/DashboardContext';
 
 const tabs = [
   { id: 'overview', label: '📊 Overview' },
   { id: 'trends', label: '🌐 Trend Radar' },
-  { id: 'influencer', label: '🎯 Influencer' },
-  { id: 'digital-twin', label: '🧬 Digital Twin' },
+  { id: 'creator-dna', label: '🧬 Creator DNA' },
   { id: 'content', label: '🎬 Content Studio' },
+  { id: 'viral-battle', label: '⚔️ Viral Battle' },
+  { id: 'roast', label: '🔥 Content Roast' },
   { id: 'brands', label: '🤝 Brand Match' },
   { id: 'virality', label: '📈 Virality' },
 ];
 
-export default function Dashboard() {
+function DashboardContent() {
   const [activeTab, setActiveTab] = useState('overview');
 
   const renderContent = () => {
@@ -86,6 +89,9 @@ export default function Dashboard() {
       </div>
 
       <div className="max-w-6xl mx-auto relative z-10">
+        {/* Topic Selector */}
+        <TopicSelector />
+
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -140,5 +146,13 @@ export default function Dashboard() {
         </AnimatePresence>
       </div>
     </section>
+  );
+}
+
+export default function Dashboard() {
+  return (
+    <DashboardProvider>
+      <DashboardContent />
+    </DashboardProvider>
   );
 }

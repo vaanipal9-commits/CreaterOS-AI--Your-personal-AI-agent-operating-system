@@ -25,5 +25,18 @@
     "typescript": "5.9.3",
     "vite": "7.3.2",
     "vite-plugin-singlefile": "2.3.0"
-  }
+  },
+  "description": "[![React](https://img.shields.io/badge/React-19.2-blue?logo=react)](https://react.dev)\r [![Vite](https://img.shields.io/badge/Vite-7.3-purple?logo=vite)](https://vitejs.dev)\r [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4.1-38B2AC?logo=tailwind-css)](https://tailwindcss.com)\r [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?logo=typescript)](https://www.typescriptlang.org)",
+  "main": "index.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vaanipal9-commits/CreaterOS-AI--Your-personal-AI-agent-operating-system.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/vaanipal9-commits/CreaterOS-AI--Your-personal-AI-agent-operating-system/issues"
+  },
+  "homepage": "https://github.com/vaanipal9-commits/CreaterOS-AI--Your-personal-AI-agent-operating-system#readme"
 }

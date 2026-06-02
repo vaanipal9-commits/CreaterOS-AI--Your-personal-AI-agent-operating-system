@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
+import { useDashboard } from '../context/DashboardContext';
 
-const trends = [
+const defaultTrends = [
   { label: 'AI', score: 97, color: '#7C3AED' },
   { label: 'Startups', score: 88, color: '#06B6D4' },
   { label: 'Finance', score: 76, color: '#F472B6' },
@@ -9,6 +10,9 @@ const trends = [
 ];
 
 export default function TrendRadar() {
+  const { data, isLoading } = useDashboard();
+  const trends = data?.trendRadar.trends || defaultTrends;
+  const marketOpportunity = data?.trendRadar.marketOpportunity || 'Strong growth potential';
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
@@ -18,7 +22,18 @@ export default function TrendRadar() {
     >
       <div className="flex items-center justify-between mb-6">
         <h3 className="text-lg font-semibold">🌐 Trend Radar</h3>
-        <span className="text-xs text-muted-text bg-white/5 px-3 py-1 rounded-full">Live</span>
+        {isLoading ? (
+          <motion.span
+            animate={{ rotate: 360 }}
+            transition={{ repeat: Infinity, duration: 2 }}
+            className="text-xs text-electric-purple bg-electric-purple/10 px-3 py-1 rounded-full flex items-center gap-1"
+          >
+            <div className="w-1.5 h-1.5 rounded-full bg-electric-purple animate-pulse" />
+            Analyzing...
+          </motion.span>
+        ) : (
+          <span className="text-xs text-muted-text bg-white/5 px-3 py-1 rounded-full">Live</span>
+        )}
       </div>
 
       {/* Radar visualization */}

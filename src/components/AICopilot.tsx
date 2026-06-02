@@ -1,179 +1,244 @@
-import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState } from "react";
 
-const quickActions = [
-  'What should I post today?',
-  'Which trend should I target?',
-  'Which brand fits me?',
-];
-
-const responses: Record<string, string> = {
-  'What should I post today?': "Based on your audience and current trends, I recommend a **behind-the-scenes tech setup** video showing how you use AI tools. The 'day in the life' format is trending with 340% above average engagement this week. 🚀",
-  'Which trend should I target?': "**AI in Content Creation** is currently peaking with a 97 trend score. The 'AI Workflow' niche has 890K+ searches and low competition. This is your sweet spot! 📊",
-  'Which brand fits me?': "Based on your Digital Twin analysis, **Samsung** (96% match) and **Adobe** (89% match) are your top brand fits. Your audience overlaps 78% with their target demographics. 🤝",
-};
-
-export default function AICopilot() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<{ role: 'bot' | 'user'; text: string }[]>([
-    { role: 'bot', text: "Hey! I'm your AI Copilot. Ask me anything about your content strategy! 🚀" },
+const AICopilot = () => {
+  const [open, setOpen] = useState(false);
+  const [messages, setMessages] = useState<string[]>([
+    "🤖 Hey! Let's create some viral content! What's your idea?",
   ]);
-  const [input, setInput] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [input, setInput] = useState("");
+  const [step, setStep] = useState("topic"); // topic → platform → type → generate
+  const [userChoices, setUserChoices] = useState<any>({});
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  const sendMessage = async (text?: string) => {
+    const messageText = text || input;
+    if (!messageText.trim()) return;
 
-  const handleSend = (text: string) => {
-    const msg = text || input;
-    if (!msg.trim()) return;
+    console.log(`📍 Step: ${step}, Input: ${messageText}`);
+    setMessages((prev) => [...prev, "🧑 " + messageText]);
+    setInput("");
+    setLoading(true);
 
-    setMessages((prev) => [...prev, { role: 'user', text: msg }]);
-    setInput('');
-    setIsTyping(true);
+    try {
+      const res = await fetch("http://localhost:3000/api/wizard", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          step,
+          userInput: messageText,
+          choices: userChoices,
+        }),
+      });
 
-    setTimeout(() => {
-      const response = responses[msg] || "Great question! Let me analyze the data... Based on your profile, I'd recommend focusing on trending tech content this week. The AI workspace niche is showing 2.4x growth. 🎯";
-      setMessages((prev) => [...prev, { role: 'bot', text: response }]);
-      setIsTyping(false);
-    }, 1500);
+      if (!res.ok) throw new Error(`Server error: ${res.status}`);
+
+      const data = await res.json();
+      console.log("✅ Wizard response:", data);
+
+      // Add AI response
+      setMessages((prev) => [...prev, "🤖 " + data.message]);
+
+      // Move to next step
+      if (data.nextStep) {
+        setStep(data.nextStep);
+        setUserChoices((prev: any) => ({
+          ...prev,
+          ...data.recordedChoices,
+        }));
+        console.log("→ Next step:", data.nextStep);
+      }
+
+      // Show final output
+      if (data.content) {
+        setMessages((prev) => [...prev, "📝 Generated Content:\n\n" + data.content]);
+      }
+    } catch (err: any) {
+      console.error("❌ Error:", err);
+      setMessages((prev) => [...prev, "❌ " + (err.message || "Connection error")]);
+    } finally {
+      setLoading(false);
+    }
   };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !loading) {
+      sendMessage();
+    }
+  };
+
+  // Quick button options based on step
+  const getQuickOptions = () => {
+    if (step === "platform") {
+      return ["📱 Instagram", "💼 LinkedIn"];
+    }
+    if (step === "type" && userChoices.platform === "instagram") {
+      return ["😂 Funny", "❤️ Romantic", "✨ Aesthetic", "💪 Motivational"];
+    }
+    if (step === "type" && userChoices.platform === "linkedin") {
+      return ["👔 Professional", "📖 Storytelling", "💪 Motivational"];
+    }
+    return [];
+  };
+
+  const quickOptions = getQuickOptions();
 
   return (
     <>
-      {/* Chat button */}
-      <motion.button
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        whileHover={{ scale: 1.1 }}
-        onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-2xl bg-gradient-to-br from-electric-purple to-neon-cyan shadow-xl shadow-purple-500/30 flex items-center justify-center text-2xl ai-pulse hover:shadow-2xl hover:shadow-purple-500/50 transition-all duration-300"
+      {/* 🤖 Floating Icon */}
+      <div
+        onClick={() => setOpen((prev) => !prev)}
+        style={{
+          position: "fixed",
+          bottom: "20px",
+          right: "20px",
+          width: "60px",
+          height: "60px",
+          backgroundColor: "#6366f1",
+          borderRadius: "50%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: "white",
+          fontSize: "28px",
+          cursor: "pointer",
+          zIndex: 9999,
+          boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+          userSelect: "none",
+        }}
       >
-        <AnimatePresence mode="wait">
-          {isOpen ? (
-            <motion.span key="close" initial={{ rotate: 0 }} animate={{ rotate: 180 }}>✕</motion.span>
-          ) : (
-            <motion.span key="ai" initial={{ scale: 0 }} animate={{ scale: 1 }}>🤖</motion.span>
-          )}
-        </AnimatePresence>
-      </motion.button>
+        🤖
+      </div>
 
-      {/* Chat window */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            transition={{ duration: 0.2 }}
-            className="fixed bottom-24 right-6 z-50 w-[360px] max-w-[calc(100vw-2rem)] glass rounded-2xl shadow-2xl shadow-purple-500/10 border border-white/10 overflow-hidden"
+      {/* 💬 Chat Box */}
+      {open && (
+        <div
+          style={{
+            position: "fixed",
+            bottom: "90px",
+            right: "20px",
+            width: "340px",
+            maxHeight: "500px",
+            backgroundColor: "#0f0f0f",
+            color: "#fff",
+            borderRadius: "12px",
+            display: "flex",
+            flexDirection: "column",
+            padding: "12px",
+            zIndex: 9999,
+            boxShadow: "0 8px 24px rgba(0,0,0,0.3)",
+            fontFamily: "system-ui, -apple-system, sans-serif",
+          }}
+        >
+          {/* Header */}
+          <div
+            style={{
+              fontWeight: "bold",
+              fontSize: "14px",
+              marginBottom: "10px",
+              color: "#6366f1",
+            }}
           >
-            {/* Header */}
-            <div className="flex items-center gap-3 px-4 py-3 border-b border-white/5 bg-white/[0.02]">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-electric-purple to-neon-cyan flex items-center justify-center text-sm">
-                🤖
-              </div>
-              <div className="flex-1">
-                <div className="text-sm font-medium">AI Copilot</div>
-                <div className="text-xs text-muted-text flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
-                  Online
-                </div>
-              </div>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="text-muted-text hover:text-white transition-colors"
+            🚀 CreatorOS Copilot
+          </div>
+
+          {/* Messages */}
+          <div
+            style={{
+              flex: 1,
+              overflowY: "auto",
+              fontSize: "13px",
+              marginBottom: "10px",
+              paddingRight: "4px",
+              maxHeight: "300px",
+            }}
+          >
+            {messages.map((msg, i) => (
+              <div
+                key={i}
+                style={{
+                  marginBottom: "8px",
+                  wordWrap: "break-word",
+                  padding: "4px",
+                  backgroundColor: msg.startsWith("🧑") ? "#1a1a1a" : "#111",
+                  borderRadius: "6px",
+                  lineHeight: "1.4",
+                }}
               >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-            {/* Messages */}
-            <div className="h-[400px] overflow-y-auto p-4 space-y-4">
-              {messages.map((msg, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-                >
-                  <div
-                    className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm ${
-                      msg.role === 'user'
-                        ? 'bg-gradient-to-r from-electric-purple to-purple-600 text-white'
-                        : 'bg-white/[0.05] text-muted-text border border-white/5'
-                    }`}
-                  >
-                    {msg.text}
-                  </div>
-                </motion.div>
-              ))}
-
-              {isTyping && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="flex justify-start"
-                >
-                  <div className="bg-white/[0.05] rounded-2xl px-4 py-3 border border-white/5">
-                    <div className="flex gap-1">
-                      {[0, 1, 2].map((i) => (
-                        <motion.div
-                          key={i}
-                          className="w-2 h-2 rounded-full bg-electric-purple"
-                          animate={{ y: [0, -4, 0] }}
-                          transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.2 }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Quick actions */}
-            <div className="px-4 pb-3 flex flex-wrap gap-2 border-b border-white/5">
-              {quickActions.map((action) => (
-                <button
-                  key={action}
-                  onClick={() => handleSend(action)}
-                  className="text-xs px-3 py-1.5 rounded-full bg-white/[0.05] text-muted-text hover:bg-white/10 hover:text-white transition-all border border-white/5"
-                >
-                  {action}
-                </button>
-              ))}
-            </div>
-
-            {/* Input */}
-            <div className="p-4 pt-3">
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSend(input)}
-                  placeholder="Ask anything..."
-                  className="flex-1 bg-white/[0.05] rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-muted-text border border-white/5 focus:outline-none focus:border-electric-purple/50 transition-colors"
-                />
-                <button
-                  onClick={() => handleSend(input)}
-                  className="p-2.5 bg-gradient-to-r from-electric-purple to-purple-600 rounded-xl text-white hover:shadow-lg hover:shadow-purple-500/20 transition-all"
-                >
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5m0 0l-7 7m7-7l7 7" />
-                  </svg>
-                </button>
+                {msg}
               </div>
+            ))}
+            {loading && (
+              <div style={{ color: "#888", fontSize: "12px" }}>⏳ Thinking...</div>
+            )}
+          </div>
+
+          {/* Quick Options */}
+          {quickOptions.length > 0 && (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "8px" }}>
+              {quickOptions.map((opt) => (
+                <button
+                  key={opt}
+                  onClick={() => sendMessage(opt)}
+                  disabled={loading}
+                  style={{
+                    padding: "6px 10px",
+                    fontSize: "12px",
+                    backgroundColor: "#6366f1",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "6px",
+                    cursor: loading ? "not-allowed" : "pointer",
+                    opacity: loading ? 0.6 : 1,
+                    flexGrow: quickOptions.length <= 2 ? 1 : 0,
+                  }}
+                >
+                  {opt}
+                </button>
+              ))}
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+
+          {/* Input */}
+          <div style={{ display: "flex", gap: "6px" }}>
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyPress={handleKeyPress}
+              placeholder="Your answer..."
+              disabled={loading}
+              style={{
+                flex: 1,
+                padding: "8px",
+                borderRadius: "6px",
+                border: "1px solid #333",
+                backgroundColor: "#1a1a1a",
+                color: "#fff",
+                fontSize: "12px",
+                opacity: loading ? 0.6 : 1,
+                outline: "none",
+              }}
+            />
+            <button
+              onClick={() => sendMessage()}
+              disabled={loading}
+              style={{
+                padding: "8px 12px",
+                backgroundColor: "#6366f1",
+                color: "#fff",
+                border: "none",
+                borderRadius: "6px",
+                cursor: loading ? "not-allowed" : "pointer",
+                fontSize: "14px",
+                opacity: loading ? 0.6 : 1,
+              }}
+            >
+              {loading ? "⏳" : "→"}
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
-}
+};
+
+export default AICopilot;

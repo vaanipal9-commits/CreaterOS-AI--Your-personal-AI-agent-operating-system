@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useDashboard } from '../context/DashboardContext';
 
 interface RingProps {
   value: number;
@@ -58,6 +59,17 @@ function ProgressRing({ value, label, color, size = 100 }: RingProps) {
 }
 
 export default function InfluencerIntelligence() {
+  const { data, isLoading } = useDashboard();
+  const scores = data?.influencerIntelligence || {
+    authenticityScore: 94,
+    growthScore: 87,
+    audienceQuality: 92,
+    engagementRate: 78,
+    fakeFollowerRisk: 96,
+    fakeFollowerPercent: 4.2,
+    status: 'Clean',
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
@@ -67,15 +79,26 @@ export default function InfluencerIntelligence() {
     >
       <div className="flex items-center justify-between mb-8">
         <h3 className="text-lg font-semibold">🎯 Influencer Intelligence</h3>
-        <span className="text-xs text-muted-text bg-white/5 px-3 py-1 rounded-full">AI Analysis</span>
+        {isLoading ? (
+          <motion.span
+            animate={{ rotate: 360 }}
+            transition={{ repeat: Infinity, duration: 2 }}
+            className="text-xs text-electric-purple bg-electric-purple/10 px-3 py-1 rounded-full flex items-center gap-1"
+          >
+            <div className="w-1.5 h-1.5 rounded-full bg-electric-purple animate-pulse" />
+            Analyzing...
+          </motion.span>
+        ) : (
+          <span className="text-xs text-muted-text bg-white/5 px-3 py-1 rounded-full">AI Analysis</span>
+        )}
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 gap-6 justify-items-center">
-        <ProgressRing value={94} label="Authenticity Score" color="#7C3AED" />
-        <ProgressRing value={87} label="Growth Score" color="#06B6D4" />
-        <ProgressRing value={92} label="Audience Quality" color="#F472B6" />
-        <ProgressRing value={78} label="Engagement Rate" color="#8B5CF6" />
-        <ProgressRing value={96} label="Fake Follower Detection" color="#22D3EE" />
+        <ProgressRing value={Math.round(scores.authenticityScore)} label="Authenticity Score" color="#7C3AED" />
+        <ProgressRing value={Math.round(scores.growthScore)} label="Growth Score" color="#06B6D4" />
+        <ProgressRing value={Math.round(scores.audienceQuality)} label="Audience Quality" color="#F472B6" />
+        <ProgressRing value={Math.round(scores.engagementRate)} label="Engagement Rate" color="#8B5CF6" />
+        <ProgressRing value={Math.round(scores.fakeFollowerRisk)} label="Fake Follower Detection" color="#22D3EE" />
       </div>
 
       {/* Fake follower detail */}
@@ -93,10 +116,10 @@ export default function InfluencerIntelligence() {
             </div>
             <div>
               <div className="text-sm font-medium">Fake Followers Detected</div>
-              <div className="text-xs text-muted-text">4.2% of total following</div>
+              <div className="text-xs text-muted-text">{scores.fakeFollowerPercent.toFixed(1)}% of total following</div>
             </div>
           </div>
-          <div className="text-green-400 text-sm font-medium">✅ Clean</div>
+          <div className="text-green-400 text-sm font-medium">✅ {scores.status}</div>
         </div>
       </motion.div>
     </motion.div>

@@ -43,15 +43,15 @@ export default function Footer() {
           >
             <div className="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
               <div className="w-7 sm:w-9 h-7 sm:h-9 rounded-lg bg-gradient-to-br from-electric-purple to-neon-cyan flex items-center justify-center text-white font-bold text-xs sm:text-sm">
-                C
+                ⚡
               </div>
               <span className="text-base sm:text-lg font-semibold">
-                <span className="text-white">CreatorOS</span>
-                <span className="text-gradient"> AI</span>
+                <span className="text-white">Trend</span>
+                <span className="text-gradient">Twin AI</span>
               </span>
             </div>
             <p className="text-xs sm:text-sm text-muted-text leading-relaxed max-w-xs">
-              The operating system for modern creators. AI-powered tools for trend discovery, content generation, and brand matching.
+              AI-powered platform for creators. Predict viral trends, analyze your style, battle-test content, and maximize engagement.
             </p>
 
             {/* Social links */}

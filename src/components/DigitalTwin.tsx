@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
+import { useDashboard } from '../context/DashboardContext';
 
-const traits = [
+const defaultTraits = [
   { label: 'Creator Personality', value: 'Innovative Educator', color: '#7C3AED' },
   { label: 'Tone', value: 'Professional & Approachable', color: '#06B6D4' },
   { label: 'Writing Style', value: 'Story-driven, Data-backed', color: '#F472B6' },
@@ -10,6 +11,18 @@ const traits = [
 ];
 
 export default function DigitalTwin() {
+  const { data, isLoading } = useDashboard();
+  
+  const traits = data
+    ? [
+        { label: 'Creator Personality', value: data.digitalTwin.personality, color: '#7C3AED' },
+        { label: 'Tone', value: data.digitalTwin.tone, color: '#06B6D4' },
+        { label: 'Writing Style', value: data.digitalTwin.writingStyle, color: '#F472B6' },
+        { label: 'Best Posting Time', value: data.digitalTwin.bestPostingTime, color: '#8B5CF6' },
+        { label: 'Primary Audience', value: data.digitalTwin.targetAudience, color: '#22D3EE' },
+        { label: 'Growth Prediction', value: data.digitalTwin.growthPrediction, color: '#10B981' },
+      ]
+    : defaultTraits;
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
@@ -71,8 +84,21 @@ export default function DigitalTwin() {
         className="mt-6 pt-4 border-t border-white/5 flex items-center justify-between"
       >
         <div className="flex items-center gap-2 text-xs text-muted-text">
-          <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-          AI Twin is actively learning from your content
+          {isLoading ? (
+            <>
+              <motion.span
+                animate={{ rotate: 360 }}
+                transition={{ repeat: Infinity, duration: 2 }}
+                className="w-2 h-2 rounded-full bg-electric-purple"
+              />
+              <span className="text-electric-purple">AI Twin is learning your profile...</span>
+            </>
+          ) : (
+            <>
+              <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+              AI Twin is actively learning from your content
+            </>
+          )}
         </div>
         <button className="text-xs text-electric-purple hover:text-white transition-colors">
           Train AI →
