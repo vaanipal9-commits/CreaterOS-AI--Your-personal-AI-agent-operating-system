@@ -35,7 +35,7 @@ export interface TrendPoint {
   color: string;
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://createros-ai-your-personal-ai-agent.onrender.com/api';
 
 async function request<T>(path: string, body?: unknown, method: 'GET' | 'POST' = 'POST'): Promise<ApiResponse<T>> {
   try {

@@ -4,7 +4,7 @@
  */
 
 const API_CONFIG = {
-  baseURL: process.env.VITE_API_BASE_URL || 'http://localhost:3000/api',
+  baseURL: process.env.VITE_API_BASE_URL || 'https://createros-ai-your-personal-ai-agent.onrender.com/api',
   timeout: 30000,
 };
 

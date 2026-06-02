@@ -116,7 +116,7 @@ export default function CreatorIntelligenceReport() {
         await new Promise((r) => setTimeout(r, 500));
       }
 
-      const response = await fetch('http://localhost:3000/api/analyze/comprehensive', {
+      const response = await fetch('https://createros-ai-your-personal-ai-agent.onrender.com/api/analyze/comprehensive', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ topic }),

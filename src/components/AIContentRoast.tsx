@@ -23,7 +23,7 @@ export default function AIContentRoast() {
     setError('');
 
     try {
-      const response = await fetch('http://localhost:3000/api/roast', {
+      const response = await fetch('https://createros-ai-your-personal-ai-agent.onrender.com/api/roast', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content }),

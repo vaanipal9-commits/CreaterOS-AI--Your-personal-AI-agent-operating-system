@@ -20,7 +20,7 @@ const AICopilot = () => {
     setLoading(true);
 
     try {
-      const res = await fetch("http://localhost:3000/api/wizard", {
+      const res = await fetch("https://createros-ai-your-personal-ai-agent.onrender.com/api/wizard", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
